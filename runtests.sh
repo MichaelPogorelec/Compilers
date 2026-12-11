@@ -3,7 +3,7 @@ TESTDIR="$PROJ/tests"
 OUTDIR="./difftest"
  
 ALL_TESTS=(BinarySearch BinaryTree BubbleSort Factorial LinearSearch
-           LinkedList QuickSort ThreadGood TreeVisitor)
+           LinkedList QuickSort ThreadGood TreeVisitor ../NQueens)
  
 if [ $# -gt 0 ]; then
     TESTS=("${@%.java}")
@@ -33,10 +33,7 @@ for t in "${TESTS[@]}"; do
  
     java Assem.Main < "$src" > "$tmp/mine" 2>/dev/null
  
-    "$PROJ/mjparser" "$src" \
-        | "$PROJ/mjchecker" - \
-        | "$PROJ/mjtranslator" - -riscv \
-        | "$PROJ/mjassem" - > "$tmp/ref" 2>/dev/null
+    "$PROJ/mj" "$src" -riscv 
  
     if diff -u --label "reference/$t" --label "mine/$t" \
             "$tmp/ref" "$tmp/mine" > "$OUTDIR/$t.diff"; then

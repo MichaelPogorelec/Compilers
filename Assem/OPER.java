@@ -12,18 +12,22 @@ import java.util.List;
 
 public class OPER extends Instr 
 {
-    public OPER(String a, Temp[] d, Temp[] s, List<Label> j) 
-	{
-		assem = a;
-		use = s;
-		def = d;
-		jumps = j;
+    public OPER(String a, Temp[] d, Temp[] s)                 { this(a, d, s, null, null); }
+    public OPER(String a, Temp[] d, Temp[] s, List<Label> j)  { this(a, d, s, j, null); }
+    public OPER(String a, Temp[] d, Temp[] s, List<Label> j, List<Label> n) 
+    {
+	assem = a;
+	use = s;
+	def = d;
+	jumps = j;
+	names = n;
     }
 
-	public void output(java.io.PrintWriter writer)
-	{
-		writer.print("  OPER(\"" + assem + "\"");
-		super.output(writer);
-		writer.println(")");
-	}
+    public void output(java.io.PrintWriter writer)
+    {
+	writer.print("  OPER(\"" + assem + "\"");
+	super.output(writer);
+	writer.println(")");
+    }
 }
+
