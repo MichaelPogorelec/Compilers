@@ -104,7 +104,7 @@ public class RiscvFrame extends Frame.Frame
     // RISC-V specific register assignments
     static final Temp ZERO = new Temp(); // hardwired zero
     static final Temp RA = new Temp();   // return address
-    static final Temp SP = new Temp();   // stack pointer
+    public static final Temp SP = new Temp();   // stack pointer
     static final Temp GP = new Temp();   // global pointer
     static final Temp TP = new Temp();   // thread pointer
     static final Temp T0 = new Temp();   // temporary register 0
@@ -387,6 +387,64 @@ public class RiscvFrame extends Frame.Frame
 	}
 	body.addAll(0, entry);
 	body.addAll(exit);
+    }
+
+    /** Makes a stack slot for a spilled temp and returns its offset from
+     *  the top of the frame (negative: -4 for the first, -8 for the next). */
+    public int allocSpill()
+    {
+	return localsOffset -= wordSize;
+    }
+
+    /** Size of the activation record, in bytes. */
+    public int frameSize()
+    {
+	return -localsOffset + maxArgOffset;
+    }
+
+    /**
+     * Appends the pseudo-instruction that "uses" the registers that must be
+     * live at the end of the procedure: the return address, the stack
+     * pointer and the callee-save registers.
+     */
+    public void procEntryExit2(List<Assem.Instr> body)
+    {
+	body.add(new Assem.OPER("\t// return from " + name, null,
+				returnSink.clone(), null));
+    }
+
+    /**
+     * Writes the procedure: directives, the frame size symbol, the stack
+     * adjustment, the body (every temp named by its register), and the
+     * stack readjustment and return.
+     */
+    public void procEntryExit3(java.io.PrintWriter w, List<Assem.Instr> body,
+			       final java.util.Map<Temp,Temp> color)
+    {
+	java.util.function.Function<Temp,String> names =
+	    new java.util.function.Function<Temp,String>()
+	    {
+		public String apply(Temp t)
+		{
+		    Temp r = color.get(t);
+		    if (r == null) r = t;
+		    String s = tempMap(r);
+		    if (s == null)
+			throw new Error("temp " + t + " has no register");
+		    return s;
+		}
+	    };
+	String size = name + "_framesize";
+	w.println("\t.text");
+	w.println("\t.align\t4");
+	w.println("\t.globl\t" + name);
+	w.println(name + ":");
+	w.println(size + "=" + frameSize());
+	w.println("\taddi\tsp,\tsp,\t-" + size);
+	for (Assem.Instr i : body)
+	    w.println(i.format(names));
+	w.println("\taddi\tsp,\tsp,\t" + size);
+	w.println("\tjr\tra");
     }
 
     /** Selects RISC-V instructions for the (canonical, traced) statements. */

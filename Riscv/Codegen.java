@@ -241,9 +241,16 @@ public class Codegen extends Tree.CodeVisitor
 	    }
 	}
 	Temp s = munch(addr);
-	emit(new OPER("\tlw\t`d0,\t(`s0) // this guy", L(d), L(s), null));
+	emit(new OPER("\tlw\t`d0,\t(`s0)" + (finalOutput ? "" : " // this guy"), L(d), L(s), null));
 	return d;
     }
+
+    /**
+     * Set by the whole compiler: its assembly is the final program text
+     * (slli, no annotation), where the Project 8 selector listing is not.
+     */
+    public static boolean finalOutput = false;
+    private static String slli() { return finalOutput ? "slli" : "sll"; }
 
     /** op Rd, Rs, imm */
     private Temp immediate(Temp d, String op, Tree.Exp operand, int imm)
@@ -283,8 +290,8 @@ public class Codegen extends Tree.CodeVisitor
 	    return register(d, "sub", l, r);
 
 	case BINOP.MUL:
-	    if (isPow2(r)) return immediate(d, "sll", l, log2(r));
-	    if (isPow2(l)) return immediate(d, "sll", r, log2(l));
+	    if (isPow2(r)) return immediate(d, slli(), l, log2(r));
+	    if (isPow2(l)) return immediate(d, slli(), r, log2(l));
 	    return register(d, "mul", l, r);
 
 	case BINOP.DIV:
@@ -309,7 +316,7 @@ public class Codegen extends Tree.CodeVisitor
 	    return register(d, "xor", l, r);
 
 	case BINOP.LSHIFT:
-	    if (fits12(r)) return immediate(d, "sll", l, value(r));
+	    if (fits12(r)) return immediate(d, slli(), l, value(r));
 	    return register(d, "sll", l, r);
 
 	case BINOP.RSHIFT:

@@ -32,11 +32,13 @@ TRANSLATESRC = $(wildcard Translate/*.java)
 ASSEMSRC = $(wildcard Assem/*.java)
 CANONSRC = $(wildcard Canon/*.java)
 READSRC = Parse/ReadFrags.java
+REGALLOCSRC = $(wildcard RegAlloc/*.java)
+MAINSRC = $(wildcard Main/*.java)
 
 PARSESRC = Parse/Main.java $(ASTSRC)
 PROJECTSRC = $(ASTSRC) $(TYPESRC) $(SYMBOLSRC) $(SEMANTSRC) \
 	$(TEMPSRC) $(TREESRC) $(FRAMESRC) $(RISCVSRC) $(TRANSLATESRC) \
-	$(CANONSRC) $(ASSEMSRC) $(READSRC)
+	$(CANONSRC) $(ASSEMSRC) $(READSRC) $(REGALLOCSRC) $(MAINSRC)
 
 all: 	$(PARSEDIR)/$(MJ_PARSER).java $(PROJECTSRC:.java=.class)
 
@@ -54,6 +56,7 @@ clean:
 		$(FRAMESRC:.java=.class) $(RISCVSRC:.java=.class) \
 		$(TRANSLATESRC:.java=.class) $(CANONSRC:.java=.class) \
 		$(ASSEMSRC:.java=.class) $(READSRC:.java=.class) \
+		$(REGALLOCSRC:.java=.class) $(MAINSRC:.java=.class) \
 		$(MJ_JAVACCGEN) $(MJ_JAVACCGEN:.java=.class)\
                 '$(PARSEDIR)/$(MJ_PARSER)$$JJCalls.class' \
                 '$(PARSEDIR)/$(MJ_PARSER)$$LookaheadSuccess.class' 

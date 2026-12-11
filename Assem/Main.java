@@ -49,7 +49,19 @@ public class Main
 	 * and the translator.  Returns null when the program does not type
 	 * check (the checker has already reported the errors).
 	 */
-	static List<Translate.Frag> readFrags(java.io.Reader reader)
+	public static List<Translate.Frag> readFrags(java.io.Reader reader)
+		throws ParseException
+	{
+		return readFrags(reader, true);
+	}
+
+	/**
+	 * As above; with renumber false, a MiniJava program's fragments are
+	 * used exactly as the translator made them (its own label and temp
+	 * numbers), which is what the whole compiler wants.
+	 */
+	public static List<Translate.Frag> readFrags(java.io.Reader reader,
+	                                             boolean renumber)
 		throws ParseException
 	{
 		java.io.BufferedReader in = new java.io.BufferedReader(reader);
@@ -81,6 +93,7 @@ public class Main
 		Translate.Translate translate =
 			new Translate.Translate(new Riscv.RiscvFrame());
 		program.accept(translate);
+		if (!renumber) return translate.results();
 
 		// Hand the translator's output to the selector as text, exactly
 		// as if it had been saved and read back: that renumbers labels

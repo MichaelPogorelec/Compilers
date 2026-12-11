@@ -57,6 +57,43 @@ public abstract class Instr
 				if (def[i] == olddef) def[i] = newdef;
     };
 
+    /** Formats an assembly instruction with each temp named by map. */
+    public String format(java.util.function.Function<Temp,String> map)
+	{
+		StringBuffer s = new StringBuffer();
+		int len = assem.length();
+		for(int i=0; i<len; i++)
+			if (assem.charAt(i)=='`')
+				switch(assem.charAt(++i)) 
+				{
+				case 's': 
+				{
+					int n = Character.digit(assem.charAt(++i),10);
+					s.append(map.apply(use[n]));
+					break;
+				}
+				case 'd': 
+				{
+					int n = Character.digit(assem.charAt(++i),10);
+					s.append(map.apply(def[n]));
+					break;
+				}
+				case 'j': 
+				{
+					int n = Character.digit(assem.charAt(++i),10);
+					s.append(jumps.get(n).toString());
+					break;
+				}
+				case '`':
+					s.append('`'); 
+					break;
+				default:
+					throw new Error("bad Assem format:" + assem);
+				}
+			else s.append(assem.charAt(i));
+		return s.toString();
+    }
+
     /** Formats an assembly instruction as a string. */
     public String toString() 
 	{
